@@ -1,0 +1,17 @@
+# Проверено на Python 3.10–3.13. После прогона на Kaggle замените файл выводом
+#   pip freeze | grep -iE "numpy|pandas|pyarrow|pymorphy|dawg|lightgbm|catboost|torch|transformers|tokenizers|safetensors|huggingface|matplotlib|sentencepiece"
+numpy>=1.26
+pandas>=2.2
+pyarrow>=14
+pymorphy3==2.0.6
+pymorphy3-dicts-ru==2.4.417150.4580142
+DAWG2-Python==0.9.0
+lightgbm==4.7.0
+catboost==1.2.10
+torch>=2.2
+transformers>=4.44
+tokenizers>=0.19
+sentencepiece
+safetensors
+huggingface_hub
+matplotlib>=3.8
