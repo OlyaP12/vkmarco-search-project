@@ -11,8 +11,8 @@
      пассаж для нейросети.
   3. Считает признаки (BM25F, BM25 по зонам, LM, покрытие, близость, URL, длины, домен,
      признаки запроса) и сохраняет:
-       work/features.parquet — по строке на пару, без меток;
-       work/texts.parquet    — тексты для нейросети (заголовок, URL, начало body, лучший пассаж).
+       work/features.parquet - по строке на пару, без меток;
+       work/texts.parquet - тексты для нейросети (заголовок, URL, начало body, лучший пассаж)
 """
 
 import argparse
@@ -51,7 +51,7 @@ BM25F_HW2 = dict(k1=1.6, b_t=1.0, b_b=0.75, b_h=0.25, w_t=12.0, w_h=0.5, w_u=0.5
 BM25F_STD = dict(k1=1.2, b_t=0.5, b_b=0.75, b_h=0.5, w_t=3.0, w_h=0.5, w_u=1.0)
 
 
-# ============================================================ проход по корпусу (воркеры)
+# проход по корпусу (воркеры)
 
 _G = {}
 
@@ -114,7 +114,7 @@ def min_window(pos_lists):
 
 
 def phrase_count(seq, pos):
-    """Сколько раз запрос целиком (леммы подряд, в том же порядке) встречается в зоне."""
+    """Сколько раз запрос целиком (леммы подряд, в том же порядке) встречается в зоне"""
     if len(seq) < 2 or any(t not in pos for t in seq):
         return 0
     sets = [set(pos[t]) for t in seq[1:]]
@@ -125,7 +125,7 @@ def best_passage(qterms, bpos, n_tokens):
     """Начало окна из PASSAGE_LEN токенов с наибольшим числом разных слов запроса.
 
     Идея: документы VK MARCO — целые страницы, а кросс-энкодер читает ~256 токенов.
-    Вместо только начала страницы подаём ещё и самый «плотный» по словам запроса кусок.
+    Вместо только начала страницы подаём ещё и самый «плотный» по словам запроса кусок
     """
     events = sorted((p, t) for t in qterms for p in bpos.get(t, ())[:MAX_EVENTS])
     if not events:
@@ -174,7 +174,7 @@ def _scan_chunk(args):
     cf = np.zeros(n_terms, dtype=np.int64)
     dom_cnt = Counter()
     n_docs = sum_t = sum_b = sum_h = sum_u = cand_tokens = 0
-    seen_cand = set()   # дубликаты строк документа внутри куска (между кусками — в merge_chunks)
+    seen_cand = set()   # дубликаты строк документа внутри куска (между кусками - в merge_chunks)
     rec = {k: [] for k in E_FIELDS + B_FIELDS + P_FIELDS}
     texts = {'pair': [], 'title': [], 'url': [], 'head': [], 'passage': []}
 
@@ -346,7 +346,7 @@ def merge_chunks(results, n_pairs, n_terms):
     return stats, df, cf, dom_cnt, arrays, texts
 
 
-# ============================================================ признаки (векторно, numpy)
+# признаки (векторно, numpy)
 
 
 class Scorer:
@@ -371,7 +371,7 @@ class Scorer:
         self.lh_e = np.minimum(self.lb_e, HEAD_LEN)
         self.lu_e = lu[e]
         # P(w|C) для LM: cf и число токенов считаются по документам-кандидатам (~40% корпуса),
-        # это выборка коллекции; df и idf — по всему корпусу
+        # это выборка коллекции; df и idf - по всему корпусу
         cand = max(stats['cand_tokens'], 1)
         self.pc_e = np.maximum(cf / cand, 0.5 / cand)[a['e_tid']]
         self.w_bi = self.idf_all[a['b_a']] + self.idf_all[a['b_b']]
@@ -506,7 +506,7 @@ def scorer_features(sc):
     return f
 
 
-# ============================================================ точка входа
+# точка входа
 
 
 def build(data_dir, work_dir, extra_train=(), with_train=True, workers=4, log=print, tag=''):

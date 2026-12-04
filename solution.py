@@ -1,15 +1,15 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Финальный проект: поисковый конвейер на VK MARCO. Воспроизводит сабмишн по готовым весам.
+"""Финальный проект: поисковый конвейер на VK MARCO. Воспроизводит сабмишн по готовым весам
 
     python solution.py --model_dir=model --submission_file=submission.csv PATH-TO-DATA
 
 model/ — веса (см. README): ltr.pkl (LightGBM×2 + CatBoost, таблица доменов),
-         ce_fold0/, ce_fold1/ — дообученные кросс-энкодеры.
+         ce_fold0/, ce_fold1/ — дообученные кросс-энкодеры
 Шаги:
   1. один проход по vkmarco-docs.tsv: текстовые признаки (тот же код и те же пары, что при обучении);
   2. нейросетевые скоры тестовых пар: e5 косинус и кросс-энкодер (среднее двух фолдов), GPU;
-  3. признаки + LightGBM/CatBoost -> ансамбль -> submission.csv.
+  3. признаки + LightGBM/CatBoost -> ансамбль -> submission.csv
 """
 
 import argparse

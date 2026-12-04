@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Матрица признаков для обучения ранжированию и модели (общие для train.py и solution.py)."""
+"""Матрица признаков для обучения ранжированию и модели (общие для train.py и solution.py)"""
 
 import os
 import tempfile
@@ -25,7 +25,7 @@ def is_query_level(c):
 
 
 def add_query_norm(frame, cols):
-    """z-score и min-max каждого признака документа внутри запроса (главный рычаг ДЗ3)."""
+    """z-score и min-max каждого признака документа внутри запроса (главный рычаг ДЗ3)"""
     g = frame.groupby('qkey', sort=False)[cols]
     mean, std = g.transform('mean'), g.transform('std').fillna(0)
     mn, mx = g.transform('min'), g.transform('max')
@@ -36,7 +36,7 @@ def add_query_norm(frame, cols):
     return pd.concat([z, mm], axis=1)
 
 
-# ---------------------------------------------------------------- domain prior (target encoding)
+# domain prior (target encoding)
 
 
 def domain_table(domain, label, qkey):
@@ -63,7 +63,7 @@ def domain_features(frame, fit_mask, apply_mask, n_inner=5):
     """Признаки домена без утечки.
 
     Пары из fit_mask (обучение) получают out-of-fold значения по n_inner фолдам запросов,
-    пары из apply_mask — по всей статистике fit_mask.
+    пары из apply_mask — по всей статистике fit_mask
     """
     out = pd.DataFrame(np.nan, index=np.arange(len(frame)), columns=DOMAIN_COLS)
     fit_idx = np.flatnonzero(fit_mask)
@@ -79,7 +79,7 @@ def domain_features(frame, fit_mask, apply_mask, n_inner=5):
     return out, (t, g)
 
 
-# ---------------------------------------------------------------- модели
+# модели
 
 LGB_BASE = dict(objective='lambdarank', learning_rate=0.03, num_leaves=31, min_data_in_leaf=50,
                 feature_fraction=0.5, bagging_fraction=0.8, bagging_freq=1, lambda_l2=10,
@@ -134,7 +134,7 @@ def query_zscore(scores, qkey):
 
 
 def ensemble(lgb_scores, cat_score, qkey, cb_weight=CB_WEIGHT):
-    """z-нормировка скоров каждой модели внутри запроса, затем взвешенное среднее."""
+    """z-нормировка скоров каждой модели внутри запроса, затем взвешенное среднее"""
     s = np.zeros(len(qkey))
     for x in lgb_scores:
         s += (1 - cb_weight) / len(lgb_scores) * query_zscore(x, qkey)
@@ -144,7 +144,7 @@ def ensemble(lgb_scores, cat_score, qkey, cb_weight=CB_WEIGHT):
 
 
 def hw2_formula(frame, ref_mask):
-    """Итоговая линейная формула ДЗ2: z(BM25F) + 0.3 z(bi_title) + 0.2 z(url) + 0.1 z(bi_ord) + 0.1 z(first_pos)."""
+    """Итоговая линейная формула ДЗ2: z(BM25F) + 0.3 z(bi_title) + 0.2 z(url) + 0.1 z(bi_ord) + 0.1 z(first_pos)"""
     def z(c):
         x = frame[c].values
         mu, sd = x[ref_mask].mean(), x[ref_mask].std()

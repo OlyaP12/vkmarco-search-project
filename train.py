@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Обучение и анализ: CV-таблица вариантов (абляция), графики, финальные модели.
+"""Обучение и анализ: CV-таблица вариантов (абляция), графики, финальные модели
 
     python train.py --data_dir DATA --work_dir work --model_dir model [--folds 5] [--fast]
 
@@ -9,7 +9,7 @@
                       если файла нет, варианты с нейросетью пропускаются;
   3. CV по запросам: для каждого варианта OOF-скоры обучающих пар -> nDCG@10 по запросам,
      попарные разности с доверительным интервалом -> reports/results.csv, графики;
-  4. финальные модели на всех обучающих запросах -> model/ltr.pkl (+ сабмишн для проверки).
+  4. финальные модели на всех обучающих запросах -> model/ltr.pkl (+ сабмишн для проверки)
 """
 
 import argparse
@@ -47,7 +47,7 @@ def load_frame(work_dir, use_neural=True):
 
 
 class RowsEvaluator(Evaluator):
-    """Evaluator по обучающим строкам; принимает скоры для всех строк frame."""
+    """Evaluator по обучающим строкам; принимает скоры для всех строк frame"""
 
     def __init__(self, rows, qkeys, labels):
         super().__init__(qkeys, labels)
@@ -58,7 +58,7 @@ class RowsEvaluator(Evaluator):
 
 
 class Design:
-    """Собирает матрицу признаков нужного варианта из готовых блоков."""
+    """Собирает матрицу признаков нужного варианта из готовых блоков"""
 
     def __init__(self, frame):
         self.frame = frame
@@ -147,7 +147,7 @@ def run_cv(frame, design, n_folds, fast, log, with_cat=True):
 
 
 def make_table(ev, single, oof, order, ref_name):
-    """Таблица вариантов: nDCG@10, разность с бейзлайном и с предыдущим шагом (95% ДИ)."""
+    """Таблица вариантов: nDCG@10, разность с бейзлайном и с предыдущим шагом (95% ДИ)"""
     per_q = {}
     for name in order:
         sc = single.get(name, oof.get(name))
@@ -167,7 +167,7 @@ def make_table(ev, single, oof, order, ref_name):
 
 
 def diagnostics(frame, ev, tr_rows):
-    """Проверка: не кодирует ли номер DocumentId порядок выдачи / оценку (в модель не идёт)."""
+    """Проверка: не кодирует ли номер DocumentId порядок выдачи / оценку (в модель не идёт)"""
     f = frame.iloc[tr_rows]
     r = f.groupby('qkey')['diag_docnum'].rank(method='first')
     res = {}

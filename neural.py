@@ -1,20 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Нейросетевые признаки. Нужна GPU (на CPU работает, но очень медленно).
+"""Нейросетевые признаки. Нужна GPU (на CPU работает, но очень медленно)
 
 Подкоманды:
   bienc     — косинус эмбеддингов multilingual-e5 без дообучения (для всех пар, утечки нет);
   ce-train  — дообучение кросс-энкодера на части обучающих запросов (фолд k из K)
               и скоринг отложенных запросов этого фолда + всех тестовых пар;
   ce-predict — скоринг тестовых пар готовыми весами всех фолдов (используется в solution.py);
-  merge     — собрать OOF-скоры фолдов в work/neural.parquet.
+  merge     — собрать OOF-скоры фолдов в work/neural.parquet
 
 Схема без утечки: обучающие запросы делятся на K=2 фолда по запросам. Кросс-энкодер фолда k
 учится на запросах остальных фолдов и предсказывает запросы фолда k. Так у каждой обучающей
 пары есть скор модели, которая её не видела, и его можно честно подавать в LTR как признак.
-Тестовые пары получают среднее скоров K моделей.
+Тестовые пары получают среднее скоров K моделей
 
 Вход кросс-энкодера: [запрос] </s> [заголовок | домен и путь URL | лучший пассаж | начало body].
-«Лучший пассаж» — окно из 80 токенов body с наибольшим числом слов запроса (features.py).
+«Лучший пассаж» — окно из 80 токенов body с наибольшим числом слов запроса (features.py)
 """
 
 import argparse
@@ -82,7 +82,7 @@ def labels_for(work_dir, texts, tag=''):
     return f['label'].values[texts['pair_idx'].values], f['source'].values[texts['pair_idx'].values]
 
 
-# ============================================================ bi-encoder (e5, без обучения)
+# bi-encoder (e5, без обучения)
 
 
 @torch.no_grad()
@@ -128,7 +128,7 @@ def cmd_bienc(args):
     log(f'saved e5_cos for {len(out)} pairs')
 
 
-# ============================================================ кросс-энкодер
+# кросс-энкодер
 
 
 class PairCollator:
@@ -156,7 +156,7 @@ def ce_score(model, collate, queries, docs, bs, dev):
 
 
 def make_groups(qkeys, labels, group_size, groups_per_query, rng):
-    """Списки по group_size документов одного запроса; в каждом есть документ с максимальной оценкой."""
+    """Списки по group_size документов одного запроса; в каждом есть документ с максимальной оценкой"""
     by_q = {}
     for i, (q, l) in enumerate(zip(qkeys, labels)):
         by_q.setdefault(q, []).append(i)
@@ -165,7 +165,7 @@ def make_groups(qkeys, labels, group_size, groups_per_query, rng):
         idx = np.array(idx)
         lab = labels[idx]
         if lab.max() == lab.min():
-            continue  # одинаковые оценки — для listwise-лосса градиента нет
+            continue  # одинаковые оценки - для listwise-лосса градиента нет
         top = idx[lab == lab.max()]
         for _ in range(groups_per_query):
             first = rng.choice(top)
@@ -177,7 +177,7 @@ def make_groups(qkeys, labels, group_size, groups_per_query, rng):
 
 
 def listwise_loss(scores, labels, mask):
-    """Softmax cross-entropy между распределением скоров и gain-ами 2^rel - 1 внутри списка."""
+    """Softmax cross-entropy между распределением скоров и gain-ами 2^rel - 1 внутри списка"""
     gains = (2.0 ** labels - 1.0) * mask
     target = gains / gains.sum(1, keepdim=True).clamp(min=1e-9)
     logp = torch.log_softmax(scores.masked_fill(mask == 0, -1e4), dim=1)
@@ -269,7 +269,7 @@ def cmd_ce_train(args):
 
 
 def cmd_ce_predict(args):
-    """Скоры тестовых пар всеми моделями фолдов (для solution.py)."""
+    """Скоры тестовых пар всеми моделями фолдов (для solution.py)"""
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
     dev = device()
     texts = load_texts(args.work_dir, args.tag)
@@ -292,7 +292,7 @@ def cmd_ce_predict(args):
 
 
 def cmd_merge(args):
-    """work/neural.parquet: pair_idx, ce (OOF для трейна, среднее фолдов для теста), e5_cos."""
+    """work/neural.parquet: pair_idx, ce (OOF для трейна, среднее фолдов для теста), e5_cos"""
     parts = [pd.read_parquet(os.path.join(args.work_dir, f))
              for f in sorted(os.listdir(args.work_dir)) if f.startswith('neural_ce_fold')]
     res = None

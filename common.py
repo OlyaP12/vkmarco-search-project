@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Общие функции: чтение данных, токенизация и лемматизация запросов, nDCG@10, фолды."""
+"""Общие функции: чтение данных, токенизация и лемматизация запросов, nDCG@10, фолды"""
 
 import csv
 import math
@@ -11,11 +11,11 @@ import numpy as np
 
 SEED = 42
 
-# ---------------------------------------------------------------- чтение данных
+# чтение данных
 
 
 def read_queries(path):
-    """QueryId -> QueryText."""
+    """QueryId -> QueryText"""
     queries = {}
     with open(path, encoding='utf-8') as f:
         for line in f:
@@ -28,7 +28,7 @@ def read_queries(path):
 
 
 def read_qrels(path):
-    """Список (QueryId, DocumentId, Label) в порядке файла. Формат: QueryId 0 DocumentId Label."""
+    """Список (QueryId, DocumentId, Label) в порядке файла. Формат: QueryId 0 DocumentId Label"""
     rows = []
     with open(path, encoding='utf-8') as f:
         for line in f:
@@ -50,7 +50,7 @@ def load_pairs(data_dir, extra_train=(), with_train=True):
     Возвращает (pairs, queries):
       pairs   — dict списков: qkey, doc, label (-1 у теста), object_id (-1 у трейна), source
       queries — qkey -> текст запроса
-    qkey — строка 'src:QueryId', чтобы id запросов из разных наборов (проект, ДЗ2, ДЗ4) не путались.
+    qkey — строка 'src:QueryId', чтобы id запросов из разных наборов (проект, ДЗ2, ДЗ4) не путались
     """
     pairs = defaultdict(list)
     queries = {}
@@ -85,7 +85,7 @@ def load_pairs(data_dir, extra_train=(), with_train=True):
     return dict(pairs), queries
 
 
-# ---------------------------------------------------------------- текст
+# текст
 
 TOKEN_RE = re.compile(r'[0-9a-zа-я]+')
 LATIN_RE = re.compile(r'^[a-z]+$')
@@ -119,7 +119,7 @@ TRANSLIT_ALT = dict(TRANSLIT, **{'х': 'kh', 'ц': 'ts', 'й': 'i', 'щ': 'shch'
 
 
 def translit_variants(word):
-    """Префиксы транслитерации леммы для поиска подстрокой в URL (moskva, kinopoisk...)."""
+    """Префиксы транслитерации леммы для поиска подстрокой в URL (moskva, kinopoisk...)"""
     if not CYR_RE.search(word):
         return [word] if len(word) >= 3 and not word.isdigit() else []
     out = set()
@@ -135,7 +135,7 @@ class QueryAnalyzer:
 
     Документы целиком не лемматизируются: для каждой леммы запроса pymorphy3 генерирует
     все словоформы (lexeme), и токены документа ищутся в словаре «словоформа -> id леммы».
-    Для слов запроса это эквивалентно лемматизации документа.
+    Для слов запроса это эквивалентно лемматизации документа
     """
 
     def __init__(self):
@@ -174,7 +174,7 @@ class QueryAnalyzer:
         return tid
 
     def analyze_query(self, text):
-        """Последовательность id значимых слов запроса (в исходном порядке, с повторами)."""
+        """Последовательность id значимых слов запроса (в исходном порядке, с повторами)"""
         seq, stop_seq = [], []
         for w in tokenize(text):
             lemma, forms = self._analyze(w)
@@ -186,11 +186,11 @@ class QueryAnalyzer:
         return {f: tuple(sorted(t)) for f, t in self.forms.items()}
 
 
-# ---------------------------------------------------------------- метрика
+# метрика
 
 
 class Evaluator:
-    """nDCG@10 по запросам, как на Kaggle: gain = 2^rel - 1, при равных скорах — исходный порядок строк."""
+    """nDCG@10 по запросам, как на Kaggle: gain = 2^rel - 1, при равных скорах — исходный порядок строк"""
 
     def __init__(self, qkeys, labels, k=10):
         qkeys = np.asarray(qkeys)
@@ -229,14 +229,14 @@ class Evaluator:
 
 
 def paired_diff(a, b):
-    """Среднее разности по запросам и полуширина 95% интервала."""
+    """Среднее разности по запросам и полуширина 95% интервала"""
     d = np.asarray(b) - np.asarray(a)
     se = d.std(ddof=1) / math.sqrt(len(d)) if len(d) > 1 else 0.0
     return float(d.mean()), float(1.96 * se)
 
 
 def query_folds(qkeys, n_folds, seed=SEED):
-    """Номер фолда для каждой пары: запросы целиком, детерминированно."""
+    """Номер фолда для каждой пары: запросы целиком, детерминированно"""
     uq = np.unique(np.asarray(qkeys))
     rng = np.random.RandomState(seed)
     perm = rng.permutation(len(uq))
@@ -247,7 +247,7 @@ def query_folds(qkeys, n_folds, seed=SEED):
 
 
 def group_sizes(qkeys):
-    """Размеры групп подряд идущих одинаковых qkey (данные должны быть отсортированы по запросу)."""
+    """Размеры групп подряд идущих одинаковых qkey (данные должны быть отсортированы по запросу)"""
     qkeys = np.asarray(qkeys)
     change = np.flatnonzero(qkeys[1:] != qkeys[:-1]) + 1
     bounds = np.concatenate([[0], change, [len(qkeys)]])
