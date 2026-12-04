@@ -1,0 +1,5 @@
+{
+ "ndcg_docnum_asc": 0.5440245986436844,
+ "ndcg_docnum_desc": 0.5478541655293496,
+ "mean_spearman_rank_label": 0.003107978842304418
+}

@@ -1,0 +1,61 @@
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 2289.40it/s]
+[transformers] [1mXLMRobertaForSequenceClassification LOAD REPORT[0m from: intfloat/multilingual-e5-base
+Key                        | Status     | 
+---------------------------+------------+-
+pooler.dense.bias          | UNEXPECTED | 
+pooler.dense.weight        | UNEXPECTED | 
+classifier.dense.bias      | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.dense.weight    | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+[10:39:04] CE fold 0/2: 7271 train queries, 14542 groups x 8, 3636 steps on cuda
+[10:39:05]   step 0/3636 loss 2.1097 (1s)
+[10:39:51]   step 100/3636 loss 2.0868 (47s)
+[10:40:40]   step 200/3636 loss 2.0834 (96s)
+[10:41:30]   step 300/3636 loss 2.0820 (146s)
+[10:42:20]   step 400/3636 loss 2.0793 (196s)
+[10:43:10]   step 500/3636 loss 2.0791 (246s)
+[10:43:59]   step 600/3636 loss 2.0786 (295s)
+[10:44:48]   step 700/3636 loss 2.0774 (344s)
+[10:45:38]   step 800/3636 loss 2.0756 (394s)
+[10:46:27]   step 900/3636 loss 2.0722 (443s)
+[10:47:17]   step 1000/3636 loss 2.0700 (492s)
+[10:48:06]   step 1100/3636 loss 2.0736 (542s)
+[10:48:55]   step 1200/3636 loss 2.0653 (591s)
+[10:49:44]   step 1300/3636 loss 2.0677 (640s)
+[10:50:33]   step 1400/3636 loss 2.0699 (689s)
+[10:51:22]   step 1500/3636 loss 2.0650 (738s)
+[10:52:11]   step 1600/3636 loss 2.0704 (787s)
+[10:53:01]   step 1700/3636 loss 2.0675 (837s)
+[10:53:50]   step 1800/3636 loss 2.0644 (886s)
+[10:54:39]   step 1900/3636 loss 2.0641 (935s)
+[10:55:28]   step 2000/3636 loss 2.0573 (984s)
+[10:56:17]   step 2100/3636 loss 2.0583 (1033s)
+[10:57:07]   step 2200/3636 loss 2.0611 (1082s)
+[10:57:56]   step 2300/3636 loss 2.0639 (1132s)
+[10:58:45]   step 2400/3636 loss 2.0603 (1181s)
+[10:59:34]   step 2500/3636 loss 2.0583 (1230s)
+[11:00:24]   step 2600/3636 loss 2.0625 (1280s)
+[11:01:13]   step 2700/3636 loss 2.0574 (1329s)
+[11:02:02]   step 2800/3636 loss 2.0568 (1378s)
+[11:02:51]   step 2900/3636 loss 2.0561 (1427s)
+[11:03:41]   step 3000/3636 loss 2.0616 (1477s)
+[11:04:30]   step 3100/3636 loss 2.0588 (1526s)
+[11:05:19]   step 3200/3636 loss 2.0551 (1575s)
+[11:06:08]   step 3300/3636 loss 2.0523 (1624s)
+[11:06:58]   step 3400/3636 loss 2.0585 (1674s)
+[11:07:47]   step 3500/3636 loss 2.0526 (1723s)
+[11:08:36]   step 3600/3636 loss 2.0517 (1772s)
+[11:08:53]   step 3635/3636 loss 2.0507 (1789s)
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.43s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.43s/it]
+[11:08:55] saved CE to /kaggle/working/model/ce_fold0; train time 1791s
+[11:08:55]   scored 0/293878
+[11:13:17]   scored 64000/293878
+[11:18:13]   scored 128000/293878
+[11:23:23]   scored 192000/293878
+[11:28:40]   scored 256000/293878
+[11:31:49] scored 230332 held-out train pairs and 63546 test pairs
